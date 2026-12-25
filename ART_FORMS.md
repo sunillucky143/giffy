@@ -70,7 +70,7 @@ and the roadmap for building them as modules in `giffy/styles/`.
 |-------|--------|-------|
 | Cubist / fragmented | ⬜ | reassembled planes |
 | Glitch / databending | ⬜ | corrupted-data look |
-| Pixel sorting | ⬜ | rows/cols sorted by brightness; cheap + striking |
+| **Pixel sorting** | ✅ | rows/cols sorted by brightness/hue; threshold/edges/random/full intervals; colour/mono |
 | Kaleidoscope / symmetry / mandala | ⬜ | |
 | Fractal / recursive | ⬜ | |
 | Generative overlays | ⬜ | particles/noise driven by the image |
@@ -125,7 +125,7 @@ and the roadmap for building them as modules in `giffy/styles/`.
 **Phase 2 — high wow-factor, pure code, reuse the dot/grid core**
 3. ~~Classic halftone~~ ✅ done (mono + CMYK colour)
 4. ~~Low-poly / triangulation~~ ✅ done (colour / mono / stained-glass)
-5. **Pixel sorting / glitch** — cheap, distinctive, great on video
+5. ~~Pixel sorting / glitch~~ ✅ done (directions, keys, intervals, colour/mono)
 
 **Phase 3 — fabrication exports (unlocks real-world objects)**
 6. `--export svg` and `--export stl` on the dot-based styles
@@ -136,7 +136,7 @@ and the roadmap for building them as modules in `giffy/styles/`.
 
 ## My recommendation for *next*
 
-Three styles done: braille ✅, halftone ✅, low-poly ✅. Good next picks:
-**pixel sorting / glitch** (cheap, striking, great on video), then the
-**fabrication exports** (`--export svg` / `stl`) to unlock real-world objects,
-and **oil / painterly** to open the NPR family.
+Four styles done: braille ✅, halftone ✅, low-poly ✅, pixel sorting ✅. Good
+next picks: the **fabrication exports** (`--export svg` / `stl`) to unlock
+real-world objects, **oil / painterly** to open the NPR family, or the **smart
+image analyzer** from BACKLOG.md so uploads auto-tune per style.
