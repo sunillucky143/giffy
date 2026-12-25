@@ -1,0 +1,5 @@
+# Halftone style dependencies
+pillow>=10
+numpy>=1.24
+opencv-python>=4.8  # faster blur (optional; Pillow fallback exists)
+pillow-heif>=0.13   # HEIC input

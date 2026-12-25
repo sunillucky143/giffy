@@ -1,0 +1,5 @@
+# Braille style dependencies
+pillow>=10
+numpy>=1.24
+pillow-heif>=0.13   # HEIC/HEIF/AVIF input
+opencv-python>=4.8  # CLAHE exposure + denoise (optional; Pillow fallback exists)

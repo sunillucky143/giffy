@@ -1,0 +1,30 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python caches / build
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Personal test inputs (your own photos) — keep private
+test/
+
+# Generated art outputs
+*.gif
+out*.png
+*_braille.png
+*_braille.txt
+*_halftone.png
+output/
+outputs/
+
+# OS / editor cruft
+.DS_Store
+.idea/
+.vscode/
+*.swp
