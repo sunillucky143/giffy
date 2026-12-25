@@ -1,0 +1,5 @@
+# Pixel sorting style dependencies
+pillow>=10
+numpy>=1.24
+opencv-python>=4.8   # HSV keys + edge intervals (optional; fallbacks exist)
+pillow-heif>=0.13    # HEIC input
