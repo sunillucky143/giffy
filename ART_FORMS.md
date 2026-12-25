@@ -36,7 +36,7 @@ and the roadmap for building them as modules in `giffy/styles/`.
 |-------|--------|-------|
 | Pixel art | ⬜ | downsample + palette quantize |
 | Photomosaic | ⬜ | built from many small photos (needs a tile library) |
-| Low-poly / triangulation | 🔜 | Delaunay triangles filled with avg color; striking, pure-code |
+| **Low-poly / triangulation** | ✅ | Delaunay triangles filled with avg color; colour/mono/stained-glass |
 | Voronoi / shattered glass | ⬜ | cells around feature points |
 | Mosaic tiles | ⬜ | Roman/ceramic tessera |
 | Lego / bead / cross-stitch | ⬜ | grid of craft units; physically buildable |
@@ -124,7 +124,7 @@ and the roadmap for building them as modules in `giffy/styles/`.
 
 **Phase 2 — high wow-factor, pure code, reuse the dot/grid core**
 3. ~~Classic halftone~~ ✅ done (mono + CMYK colour)
-4. **Low-poly / triangulation** — striking, very different from dots
+4. ~~Low-poly / triangulation~~ ✅ done (colour / mono / stained-glass)
 5. **Pixel sorting / glitch** — cheap, distinctive, great on video
 
 **Phase 3 — fabrication exports (unlocks real-world objects)**
@@ -136,7 +136,7 @@ and the roadmap for building them as modules in `giffy/styles/`.
 
 ## My recommendation for *next*
 
-Braille ✅ and classic halftone ✅ are both dot-based. For contrast, go with
-**low-poly / triangulation** next — it looks nothing like dots (faceted,
-geometric), is fully algorithmic, and shows the range of the tool. After that,
-**pixel sorting / glitch** is a cheap, striking win that shines on video/GIF.
+Three styles done: braille ✅, halftone ✅, low-poly ✅. Good next picks:
+**pixel sorting / glitch** (cheap, striking, great on video), then the
+**fabrication exports** (`--export svg` / `stl`) to unlock real-world objects,
+and **oil / painterly** to open the NPR family.
