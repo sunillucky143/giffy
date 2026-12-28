@@ -245,7 +245,10 @@ async function renderPreview(){
   const body = {id:imageId, style:current.name, params:{...params, color}, full:false};
   try{
     const r = await fetch('/api/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(!r.ok){ $('#status').textContent='render error'; return; }
+    if(!r.ok){
+      const e = await r.json().catch(()=>({}));
+      $('#status').textContent = typeof e.detail==='string' ? e.detail : 'render error'; return;
+    }
     const blob = await r.blob();
     const img = $('#preview');
     if(img.src) URL.revokeObjectURL(img.src);

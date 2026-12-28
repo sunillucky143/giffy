@@ -153,9 +153,17 @@ def _render(iid, style_name, params, full=False):
             base[k] = v
     args = SimpleNamespace(**base)
 
+    # the core reports problems as SystemExit, for the command line; pass the
+    # message on to the browser instead of a bare "Internal Server Error"
     if getattr(args, "crop", None):
-        src = io_image.crop_percent(src, args.crop)
-    r = cls.render(src, args)
+        try:
+            src = io_image.crop_percent(src, args.crop)
+        except SystemExit as e:
+            raise HTTPException(400, str(e))
+    try:
+        r = cls.render(src, args)
+    except SystemExit as e:
+        raise HTTPException(500, str(e))
     if r.image is None:
         # text style: render its text onto an image so the web always shows something
         from PIL import ImageDraw, ImageFont
