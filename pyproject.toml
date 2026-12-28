@@ -17,10 +17,16 @@ dependencies = [
 # Heavier, per-feature extras. Install with:  pip install -e ".[full]"
 heic = ["pillow-heif>=0.13"]          # HEIC/HEIF/AVIF input (iPhone photos)
 cv = ["opencv-python>=4.8"]           # video input + CLAHE/denoise enhancement
-full = ["pillow-heif>=0.13", "opencv-python>=4.8"]
+web = ["fastapi>=0.110", "uvicorn>=0.27", "python-multipart>=0.0.9"]
+full = ["pillow-heif>=0.13", "opencv-python>=4.8",
+        "fastapi>=0.110", "uvicorn>=0.27", "python-multipart>=0.0.9"]
 
 [project.scripts]
 giffy = "giffy.cli:main"
+giffy-web = "giffy.web.__main__:main"
 
 [tool.setuptools.packages.find]
 include = ["giffy*"]
+
+[tool.setuptools.package-data]
+"giffy.web" = ["static/*"]

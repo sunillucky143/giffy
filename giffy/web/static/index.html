@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>giffy — image to art</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:rgba(255,255,255,.04); --panel-br:rgba(255,255,255,.09);
+    --txt:#e9ecf3; --muted:#9aa3b2; --accent:#7c5cff; --accent2:#19d3c5;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    color:var(--txt);
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(124,92,255,.22), transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, rgba(25,211,197,.16), transparent 55%),
+      var(--bg);
+    min-height:100vh;
+  }
+  header{padding:22px 28px; display:flex; align-items:center; gap:14px}
+  .logo{font-weight:800; font-size:24px; letter-spacing:.5px}
+  .logo span{background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text; background-clip:text; color:transparent}
+  .tag{color:var(--muted); font-size:13px}
+  .wrap{display:grid; grid-template-columns:320px 1fr; gap:22px; padding:0 28px 40px}
+  @media(max-width:880px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--panel); border:1px solid var(--panel-br);
+    border-radius:var(--radius); backdrop-filter:blur(12px); padding:18px}
+  .side{display:flex; flex-direction:column; gap:16px}
+  h3{margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted)}
+
+  /* upload */
+  .drop{border:1.5px dashed var(--panel-br); border-radius:12px; padding:22px;
+    text-align:center; cursor:pointer; transition:.2s; color:var(--muted)}
+  .drop:hover,.drop.drag{border-color:var(--accent); color:var(--txt); background:rgba(124,92,255,.07)}
+  .drop b{color:var(--txt)}
+
+  /* style chips */
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{padding:8px 13px; border-radius:999px; border:1px solid var(--panel-br);
+    background:transparent; color:var(--txt); cursor:pointer; font-size:13px; transition:.15s}
+  .chip:hover{border-color:var(--accent)}
+  .chip.active{background:linear-gradient(90deg,var(--accent),var(--accent2));
+    border-color:transparent; color:#0b0d12; font-weight:700}
+
+  /* controls */
+  .ctrl{margin-bottom:14px}
+  .ctrl .row{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px}
+  .ctrl label{font-size:13px}
+  .ctrl .val{font-size:12px; color:var(--accent2); font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%; accent-color:var(--accent)}
+  select{width:100%; padding:8px; border-radius:9px; background:#12151d;
+    color:var(--txt); border:1px solid var(--panel-br)}
+  .toggle{display:flex; align-items:center; gap:9px; cursor:pointer}
+  .switch{width:40px; height:22px; border-radius:999px; background:#2a2f3b; position:relative; transition:.2s}
+  .switch.on{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .knob{position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%;
+    background:#fff; transition:.2s}
+  .switch.on .knob{left:20px}
+  .auto{font-size:11px; color:var(--muted); display:flex; align-items:center; gap:5px; cursor:pointer}
+  .help{font-size:11px; color:var(--muted); margin-top:3px; line-height:1.3}
+
+  /* preview */
+  .stage{position:relative; min-height:420px; display:flex; align-items:center; justify-content:center;
+    background:
+      linear-gradient(45deg,#14171f 25%,transparent 25%),
+      linear-gradient(-45deg,#14171f 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,#14171f 75%),
+      linear-gradient(-45deg,transparent 75%,#14171f 75%);
+    background-size:24px 24px; background-position:0 0,0 12px,12px -12px,-12px 0;
+    border-radius:12px; overflow:hidden}
+  .stage img{max-width:100%; max-height:72vh; display:block; border-radius:8px}
+  .empty{color:var(--muted); text-align:center; padding:40px}
+  .spin{position:absolute; top:12px; right:12px; width:20px; height:20px; border-radius:50%;
+    border:2.5px solid rgba(255,255,255,.25); border-top-color:var(--accent);
+    animation:spin .7s linear infinite; display:none}
+  .spin.on{display:block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .bar{display:flex; gap:10px; margin-top:14px; align-items:center; flex-wrap:wrap}
+  button.go{padding:11px 18px; border:none; border-radius:11px; cursor:pointer; font-weight:700;
+    background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#0b0d12}
+  button.ghost{padding:11px 16px; border:1px solid var(--panel-br); border-radius:11px;
+    background:transparent; color:var(--txt); cursor:pointer}
+  button:disabled{opacity:.45; cursor:not-allowed}
+  .hint{color:var(--muted); font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span>giffy</span></div>
+  <div class="tag">turn any photo into art — tweak live, download what you love</div>
+</header>
+
+<div class="wrap">
+  <!-- LEFT: controls -->
+  <div class="side">
+    <div class="card">
+      <h3>1 · Image</h3>
+      <div id="drop" class="drop">
+        <b>Drop an image</b> or click to choose<br>
+        <span style="font-size:12px">JPG · PNG · HEIC · WEBP</span>
+      </div>
+      <input id="file" type="file" accept="image/*,.heic,.heif,.avif" hidden>
+    </div>
+
+    <div class="card">
+      <h3>2 · Art form</h3>
+      <div id="chips" class="chips"></div>
+    </div>
+
+    <div class="card">
+      <h3>3 · Settings</h3>
+      <label class="toggle" style="margin-bottom:12px" id="colorToggleWrap">
+        <div class="switch" id="colorSwitch"><div class="knob"></div></div>
+        <span>Colour</span>
+      </label>
+      <div id="controls"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: preview -->
+  <div class="card">
+    <h3>Live preview</h3>
+    <div class="stage">
+      <div id="spin" class="spin"></div>
+      <div id="empty" class="empty">Upload an image to begin ✨</div>
+      <img id="preview" style="display:none">
+    </div>
+    <div class="bar">
+      <button id="download" class="go" disabled>⬇ Download full-res</button>
+      <button id="reset" class="ghost">Reset settings</button>
+      <span class="hint" id="status"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let STYLES = [], current = null, imageId = null, color = false, params = {};
+let debounceT = null;
+
+async function init(){
+  STYLES = await (await fetch('/api/styles')).json();
+  const chips = $('#chips');
+  STYLES.forEach((s,i)=>{
+    const b = document.createElement('button');
+    b.className = 'chip' + (i===0?' active':'');
+    b.textContent = s.name;
+    b.title = s.help;
+    b.onclick = ()=>selectStyle(s.name);
+    chips.appendChild(b);
+  });
+  selectStyle(STYLES[0].name, true);
+}
+
+function selectStyle(name, silent){
+  current = STYLES.find(s=>s.name===name);
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c.textContent===name));
+  buildControls();
+  if(!silent) scheduleRender();
+}
+
+function buildControls(){
+  const box = $('#controls'); box.innerHTML='';
+  params = {};
+  current.params.forEach(p=>{
+    params[p.name] = p.default;
+    const el = document.createElement('div'); el.className='ctrl';
+    if(p.type==='bool'){
+      el.innerHTML = `<label class="toggle"><div class="switch ${p.default?'on':''}"><div class="knob"></div></div><span>${p.label}</span></label>`;
+      const sw = el.querySelector('.switch');
+      sw.parentElement.onclick = ()=>{ const on=!sw.classList.contains('on'); sw.classList.toggle('on',on); params[p.name]=on; scheduleRender(); };
+    } else if(p.type==='choice'){
+      el.innerHTML = `<div class="row"><label>${p.label}</label></div>`;
+      const sel = document.createElement('select');
+      p.choices.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; if(c===p.default)o.selected=true; sel.appendChild(o); });
+      sel.onchange = ()=>{ params[p.name]=sel.value; scheduleRender(); };
+      el.appendChild(sel);
+    } else { // int / float
+      const autoId = 'auto_'+p.name;
+      el.innerHTML = `<div class="row">
+          <label>${p.label}</label>
+          <span class="val" id="v_${p.name}">${p.auto?'auto':p.default}</span>
+        </div>`;
+      const rng = document.createElement('input');
+      rng.type='range'; rng.min=p.min; rng.max=p.max; rng.step=p.step; rng.value=p.default;
+      if(p.auto){ params[p.name]=null; rng.disabled=true; }
+      rng.oninput = ()=>{ const v = p.type==='int'?parseInt(rng.value):parseFloat(rng.value);
+        params[p.name]=v; $('#v_'+p.name).textContent=v; scheduleRender(); };
+      el.appendChild(rng);
+      if(p.auto){
+        const a = document.createElement('label'); a.className='auto';
+        a.innerHTML = `<input type="checkbox" id="${autoId}" checked> auto`;
+        a.querySelector('input').onchange = (e)=>{
+          if(e.target.checked){ params[p.name]=null; rng.disabled=true; $('#v_'+p.name).textContent='auto'; }
+          else { rng.disabled=false; const v=p.type==='int'?parseInt(rng.value):parseFloat(rng.value); params[p.name]=v; $('#v_'+p.name).textContent=v; }
+          scheduleRender();
+        };
+        el.appendChild(a);
+      }
+    }
+    if(p.help){ const h=document.createElement('div'); h.className='help'; h.textContent=p.help; el.appendChild(h); }
+    box.appendChild(el);
+  });
+}
+
+// colour toggle
+$('#colorSwitch').parentElement.onclick = ()=>{
+  color = !color; $('#colorSwitch').classList.toggle('on', color); scheduleRender();
+};
+
+// upload
+const drop = $('#drop'), fileInput = $('#file');
+drop.onclick = ()=>fileInput.click();
+['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('drag');}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('drag');}));
+drop.addEventListener('drop', ev=>{ if(ev.dataTransfer.files[0]) upload(ev.dataTransfer.files[0]); });
+fileInput.onchange = ()=>{ if(fileInput.files[0]) upload(fileInput.files[0]); };
+
+async function upload(f){
+  $('#status').textContent='uploading…';
+  const fd = new FormData(); fd.append('file', f);
+  const r = await fetch('/api/upload',{method:'POST',body:fd});
+  if(!r.ok){ $('#status').textContent='could not read that image'; return; }
+  const d = await r.json(); imageId = d.id;
+  $('#drop').innerHTML = `<b>${f.name}</b><br><span style="font-size:12px">${d.width}×${d.height} · click to replace</span>`;
+  $('#download').disabled = false;
+  scheduleRender();
+}
+
+function scheduleRender(){
+  if(!imageId) return;
+  clearTimeout(debounceT);
+  debounceT = setTimeout(renderPreview, 220);
+}
+
+async function renderPreview(){
+  if(!imageId) return;
+  $('#spin').classList.add('on'); $('#status').textContent='rendering…';
+  const body = {id:imageId, style:current.name, params:{...params, color}, full:false};
+  try{
+    const r = await fetch('/api/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok){ $('#status').textContent='render error'; return; }
+    const blob = await r.blob();
+    const img = $('#preview');
+    if(img.src) URL.revokeObjectURL(img.src);
+    img.src = URL.createObjectURL(blob);
+    img.style.display='block'; $('#empty').style.display='none';
+    $('#status').textContent='';
+  } finally { $('#spin').classList.remove('on'); }
+}
+
+$('#download').onclick = async ()=>{
+  if(!imageId) return;
+  $('#status').textContent='rendering full-res…';
+  const body = {id:imageId, style:current.name, params:{...params, color}, full:true};
+  const r = await fetch('/api/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const blob = await r.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `giffy_${current.name}.png`;
+  a.click(); URL.revokeObjectURL(a.href);
+  $('#status').textContent='saved ✓';
+};
+
+$('#reset').onclick = ()=>{ buildControls(); scheduleRender(); };
+
+init();
+</script>
+</body>
+</html>

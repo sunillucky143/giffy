@@ -1,0 +1,5 @@
+# Oil / painterly style dependencies
+pillow>=10
+numpy>=1.24
+opencv-python>=4.8   # Sobel gradients, blur, stroke drawing (required)
+pillow-heif>=0.13    # HEIC input

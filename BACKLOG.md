@@ -51,8 +51,11 @@ by the CLI/app to pre-fill crop + params (user can still override).
   it (iTerm2 / kitty / WezTerm protocols) — optional.
 - **Finish the migration**: port `main.py` / `main-v2.py` into `ascii_halftone`
   and `ascii_3d` modules, then delete the three legacy files.
-- **More styles** (see `ART_FORMS.md`): pixel sorting / glitch, oil / painterly,
-  stippling, pixel-art / Lego mosaic, ANSI color blocks, then ML styles
+- **Oil style — fast Kuwahara mode**: add `--mode kuwahara` (anisotropic
+  Kuwahara filter, Kyprianidis 2009) to the oil style — a fast, video-friendly
+  painterly look to complement the stroke-based default.
+- **More styles** (see `ART_FORMS.md`): stippling, pixel-art / Lego mosaic,
+  ANSI color blocks, pencil sketch, cartoon/cel, then ML styles
   (style transfer, cartoonization) as isolated heavy modules.
 - **Web/app front end**: upload → live preview → download / share to social.
 - **Per-style tests** in CI so new styles can't silently break the core.
