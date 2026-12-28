@@ -122,6 +122,8 @@ def run(name, args, passthru):
         out = os.path.join(args.out, name)
     os.makedirs(out, exist_ok=True)
 
+    if args.presets and any(a.split("=")[0] == "--style" for a in passthru):
+        sys.exit("--presets already renders every --style; use one or the other.")
     presets = _presets(parser) if args.presets else []
     if args.presets and not presets:
         print(f"({name} has no presets, using its defaults)")

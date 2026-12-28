@@ -15,10 +15,11 @@ from __future__ import annotations
 import argparse
 import io
 import uuid
+from collections import OrderedDict
 from types import SimpleNamespace
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
-from fastapi.responses import HTMLResponse, Response, JSONResponse
+from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
@@ -30,8 +31,10 @@ app = FastAPI(title="giffy")
 
 _STATIC = Path(__file__).parent / "static"
 
-# In-memory store of uploaded images: id -> {"full": PIL, "preview": PIL}
-_STORE: dict[str, dict] = {}
+# In-memory store of uploaded images: id -> {"full": PIL, "preview": PIL}.
+# Only the most recently used ones are kept, so a long session can't fill memory.
+_STORE: "OrderedDict[str, dict]" = OrderedDict()
+_STORE_MAX = 8
 _PREVIEW_MAX = 900          # longest side used for live previews (speed)
 
 # Slider ranges (min, max, step) by argument name; others fall back to heuristics.
@@ -121,12 +124,17 @@ async def upload(file: UploadFile = File(...)):
     preview = img.copy()
     preview.thumbnail((_PREVIEW_MAX, _PREVIEW_MAX), Image.LANCZOS)
     _STORE[iid] = {"full": img, "preview": preview}
+    while len(_STORE) > _STORE_MAX:
+        _STORE.popitem(last=False)
     return {"id": iid, "width": img.width, "height": img.height}
 
 
 def _render(iid, style_name, params, full=False):
     if iid not in _STORE:
         raise HTTPException(404, "Upload expired — please re-upload.")
+    if style_name not in registry.available():
+        raise HTTPException(400, f"Unknown art form: {style_name!r}")
+    _STORE.move_to_end(iid)
     cls = registry.get(style_name)
     src = _STORE[iid]["full"] if full else _STORE[iid]["preview"]
 
