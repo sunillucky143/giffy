@@ -17,6 +17,19 @@ Optional extras:
 - `.[heic]` — read HEIC/HEIF/AVIF (iPhone photos)
 - `.[cv]`   — video input + better enhancement (CLAHE denoise); there's a
   pure-Pillow fallback if it's missing
+- `.[web]`  — the web app (FastAPI + uvicorn)
+
+## Web app (upload → tweak live → download)
+
+```bash
+pip install -e ".[web,full]"
+giffy-web                     # then open http://127.0.0.1:8000
+```
+
+A modern browser UI: drop an image, pick an art form, and adjust its settings
+with a **live preview** that updates as you tweak. Controls for each art form are
+generated automatically from that style's own options, so new styles get a UI
+for free. Click **Download full-res** to save the version you like.
 
 ## Use
 
@@ -62,7 +75,24 @@ A **style** implements `name`, `help`, `add_args(parser)` and
 
 It shows up in `giffy --list` automatically.
 
+## Test an art form
+
+Put photos in `test/` (it is gitignored), then:
+
+```bash
+python scripts/test_style.py watercolor     # or any art form, or: all
+```
+
+Results land in `test/output/watercolor/`, with everything side by side in
+`_contact_sheet.png`. See `python scripts/test_style.py -h` for more.
+
 ## Styles
 
-- **braille** — Unicode Braille dot-matrix art (mono or colour). See
-  `giffy/styles/braille/README.md`.
+Each has its own README in `giffy/styles/<name>/`.
+
+- **braille** — Unicode Braille dot-matrix art
+- **halftone** — print dots, mono or CMYK
+- **lowpoly** — triangulated facets
+- **pixelsort** — glitch streaks
+- **oil** — brush strokes, four painter presets
+- **watercolor** — transparent washes on paper, or pen and wash
