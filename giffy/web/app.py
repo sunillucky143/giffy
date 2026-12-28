@@ -48,12 +48,14 @@ _RANGES = {
     "edge_weight": (0, 1, 0.05), "ss": (1, 4, 1), "detail_blur": (0, 10, 0.5),
     "bleed": (0, 1.5, 0.05), "edge_dark": (0, 2, 0.05), "granulation": (0, 1.5, 0.05),
     "vivid": (0, 2.5, 0.05), "keep_detail": (0, 1, 0.05), "border": (0, 1, 0.05),
+    "line": (0, 2, 0.05), "shade": (0, 1.5, 0.05), "stroke": (0.5, 4, 0.1),
+    "smudge": (0, 1, 0.05),
 }
 _AUTO_VALUE = {   # a sane starting value for params whose default is None (auto)
     "width": 120, "gamma": 1.0, "low": 0.1, "high": 0.9, "exposure": 3.0,
     "points": 2000, "dot": 3, "threshold": 128,
     "bleed": 0.55, "edge_dark": 1.2, "granulation": 0.5, "vivid": 1.15,
-    "keep_detail": 0.45,
+    "keep_detail": 0.45, "line": 1.0, "shade": 1.0, "stroke": 1.0, "smudge": 0.5,
 }
 
 
@@ -105,6 +107,7 @@ def styles():
     out = []
     for name, cls in sorted(registry.available().items()):
         out.append({"name": name, "help": getattr(cls, "help", ""),
+                    "color_switch": getattr(cls, "color_switch", False),
                     "params": _schema_for(cls)})
     return out
 

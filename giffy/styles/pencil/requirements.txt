@@ -1,0 +1,5 @@
+# Pencil style dependencies
+pillow>=10
+numpy>=1.24
+opencv-python>=4.8   # gradients, line filters, warping (required)
+pillow-heif>=0.13    # HEIC input

@@ -27,6 +27,7 @@ _W = np.array([[0x01, 0x08],
 class BrailleStyle:
     name = "braille"
     help = "Unicode Braille dot-matrix art (mono or colour)"
+    color_switch = True       # reads the shared --color flag
 
     # -- CLI options specific to this art ---------------------------------
     @staticmethod

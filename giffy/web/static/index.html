@@ -159,6 +159,8 @@ async function init(){
 function selectStyle(name, silent){
   current = STYLES.find(s=>s.name===name);
   document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c.textContent===name));
+  // only some art forms read the shared Colour switch; hide it for the rest
+  $('#colorToggleWrap').style.display = current.color_switch ? '' : 'none';
   buildControls();
   if(!silent) scheduleRender();
 }

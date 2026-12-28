@@ -18,6 +18,7 @@ import numpy as np
 from PIL import Image
 
 from giffy.core.io_image import to_gray
+from giffy.core.media import blur, noise, step, warp
 from giffy.core.registry import register
 from giffy.core.types import Rendering
 
@@ -107,56 +108,6 @@ class WatercolorStyle:
 
 
 # ---------------------------------------------------------------------------
-# helpers
-def _noise(shape, cells, octaves, seed):
-    """Smooth fractal noise, roughly -1..1, `cells` blobs along the long side.
-
-    The grid depends on proportions, not pixels, so a small preview and the
-    full-size render get the same pattern.
-    """
-    H, W = shape
-    L = max(H, W)
-    rng = np.random.default_rng(seed)
-    out = np.zeros((H, W), np.float32)
-    amp, total = 1.0, 0.0
-    for o in range(octaves):
-        n = cells * 2 ** o
-        gh, gw = max(2, round(n * H / L) + 1), max(2, round(n * W / L) + 1)
-        g = rng.standard_normal((gh, gw)).astype(np.float32)
-        interp = cv2.INTER_AREA if n > L else cv2.INTER_CUBIC
-        out += amp * cv2.resize(g, (W, H), interpolation=interp)
-        total += amp * amp
-        amp *= 0.5
-    return np.clip(out / (float(np.sqrt(total)) * 1.6), -1.5, 1.5)
-
-
-def _blur(a, sigma):
-    """Gaussian blur; wide ones run on a shrunken copy, which looks the same."""
-    if sigma < 0.3:
-        return a.copy()
-    f = int(min(sigma / 3, 8))
-    H, W = a.shape[:2]
-    if f >= 2 and min(H, W) >= 4 * f:
-        s = cv2.resize(a, (W // f, H // f), interpolation=cv2.INTER_AREA)
-        s = cv2.GaussianBlur(s, (0, 0), sigma / f)
-        return cv2.resize(s, (W, H), interpolation=cv2.INTER_LINEAR)
-    return cv2.GaussianBlur(a, (0, 0), sigma)
-
-
-def _warp(a, dx, dy):
-    H, W = a.shape[:2]
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    return cv2.remap(a.astype(np.float32), (xx + dx).astype(np.float32),
-                     (yy + dy).astype(np.float32), cv2.INTER_LINEAR,
-                     borderMode=cv2.BORDER_REFLECT)
-
-
-def _step(x, lo, hi):
-    t = np.clip((x - lo) / np.maximum(hi - lo, 1e-6), 0, 1)
-    return t * t * (3 - 2 * t)
-
-
-# ---------------------------------------------------------------------------
 # stages
 def _prepare(rgb8, vivid):
     """Photo -> a painter's palette: full tonal range, lifted shadows, clean colour."""
@@ -201,8 +152,8 @@ def _simplify(img, size, detail):
     broad = broad.astype(np.float32) / 255
 
     g = cv2.cvtColor(fine, cv2.COLOR_RGB2GRAY)
-    act = np.abs(g - _blur(g, size * 0.006))
-    act = _blur(act, size * 0.012)
+    act = np.abs(g - blur(g, size * 0.006))
+    act = blur(act, size * 0.012)
     act = act / (np.percentile(act, 97) + 0.02)
     keep = (np.clip(act, 0, 1) * detail)[..., None]
     return broad * (1 - keep) + fine * keep, np.clip(act, 0, 1), fine
@@ -216,14 +167,14 @@ def _paint(rgb8, cfg, seed, mono):
 
     # hand tremor: outlines wander a little
     amp = S * 0.0035
-    dx, dy = _noise(shape, 14, 3, seed + 1) * amp, _noise(shape, 14, 3, seed + 2) * amp
-    flat = _warp(flat, dx, dy)
+    dx, dy = noise(shape, 14, 3, seed + 1) * amp, noise(shape, 14, 3, seed + 2) * amp
+    flat = warp(flat, dx, dy)
 
     # slightly diluted paint keeps the sheet glowing through
     density = -0.9 * np.log(np.clip(flat / _PAPER, 0.02, 1.0))
 
     # wet map: big soft patches, kept away from busy (important) areas
-    wet = _step(_noise(shape, 4, 3, seed + 3), -0.6, 0.7)
+    wet = step(noise(shape, 4, 3, seed + 3), -0.6, 0.7)
     wet *= 1 - activity * (0.55 + 0.35 * cfg["detail"])
     wet = np.clip(wet * cfg["bleed"], 0, 1)
 
@@ -256,10 +207,10 @@ def _bleed(density, wet, S, amount, seed):
     # move the paint itself (scaled by wetness) so nothing tears off as a ghost,
     # then soften it; the finer octaves make the feathered fringe
     reach = S * 0.010 * amount * wet
-    fx = _noise(shape, 16, 4, seed + 4) * reach
-    fy = _noise(shape, 16, 4, seed + 5) * reach
-    moved = _warp(density, fx, fy)
-    soft = _blur(moved, S * 0.007 * amount)
+    fx = noise(shape, 16, 4, seed + 4) * reach
+    fy = noise(shape, 16, 4, seed + 5) * reach
+    moved = warp(density, fx, fy)
+    soft = blur(moved, S * 0.007 * amount)
     return moved + (soft - moved) * wet[..., None]
 
 
@@ -271,9 +222,9 @@ def _washes(density, wet, strength, seed):
     prev = 0.0
     for k, level in enumerate(_LEVELS):
         mid = (prev + level) / 2 if k else 0.03
-        wobble = _noise(shape, 9, 4, seed + 20 + k) * 0.12 * level
+        wobble = noise(shape, 9, 4, seed + 20 + k) * 0.12 * level
         soft = level * (0.07 + 0.5 * wet)          # crisp when dry, soft when wet
-        built += (level - prev) * _step(tone + wobble, mid - soft, mid + soft)
+        built += (level - prev) * step(tone + wobble, mid - soft, mid + soft)
         prev = level
     built += np.maximum(tone - _LEVELS[-1], 0)
     ratio = built / np.maximum(tone, 0.03)
@@ -287,7 +238,7 @@ def _rims(density, wet, S, amount):
         return density
     out = density.copy()
     for sigma, k in ((S * 0.0016, 0.9), (S * 0.005, 0.45)):
-        rim = np.maximum(density - _blur(density, max(0.6, sigma)), 0)
+        rim = np.maximum(density - blur(density, max(0.6, sigma)), 0)
         out += rim * (k * amount * (1 - 0.6 * wet))[..., None]
     return out
 
@@ -295,18 +246,18 @@ def _rims(density, wet, S, amount):
 def _water_flow(density, wet, seed):
     """Uneven water: cloudy washes, plus a few blooms where it pooled."""
     shape = density.shape[:2]
-    cloud = _noise(shape, 5, 5, seed + 6)
+    cloud = noise(shape, 5, 5, seed + 6)
     k = 1 + 0.22 * cloud
-    n = _noise(shape, 3, 7, seed + 7)
-    bloom = np.exp(-(n / 0.035) ** 2) * (n > 0) - 0.35 * _step(n, -0.35, 0) * (n <= 0)
-    k += 0.25 * bloom * _step(wet, 0.35, 0.8)
+    n = noise(shape, 3, 7, seed + 7)
+    bloom = np.exp(-(n / 0.035) ** 2) * (n > 0) - 0.35 * step(n, -0.35, 0) * (n <= 0)
+    k += 0.25 * bloom * step(wet, 0.35, 0.8)
     return density * np.maximum(k, 0.2)[..., None]
 
 
 def _paper(shape, seed):
     """Cold-press paper height, about -1 (valley) .. 1 (peak)."""
-    return np.clip(0.8 * _noise(shape, 330, 2, seed + 8)
-                   + 0.2 * _noise(shape, 120, 1, seed + 9), -1, 1)
+    return np.clip(0.8 * noise(shape, 330, 2, seed + 8)
+                   + 0.2 * noise(shape, 120, 1, seed + 9), -1, 1)
 
 
 def _granulate(density, paper, amount):
@@ -325,25 +276,25 @@ def _border_mask(shape, S, amount, seed):
     dist = np.minimum(np.broadcast_to(y, shape), np.broadcast_to(x, shape))
     # long brush-loads, not a torn zigzag; dry stretches break up on the paper
     # tooth while wet ones fade out
-    dist = dist + _noise(shape, 5, 3, seed + 10) * margin * 0.7
-    dry = _step(_noise(shape, 6, 2, seed + 12), -0.3, 0.5)
-    dist = dist + _noise(shape, 200, 2, seed + 8) * margin * 0.32 * dry
+    dist = dist + noise(shape, 5, 3, seed + 10) * margin * 0.7
+    dry = step(noise(shape, 6, 2, seed + 12), -0.3, 0.5)
+    dist = dist + noise(shape, 200, 2, seed + 8) * margin * 0.32 * dry
     fade = margin * (0.9 - 0.7 * dry) + 1.0
-    return _step(dist, margin, margin + fade)
+    return step(dist, margin, margin + fade)
 
 
 def _ink_lines(out, fine, dx, dy, S, amount, border, seed):
     """Waterproof pen drawing over the washes (XDoG lines, slightly offset)."""
     g = cv2.cvtColor(fine.astype(np.float32), cv2.COLOR_RGB2GRAY)
     s = max(0.6, S * 0.0014)
-    d = _blur(g, s) - 0.98 * _blur(g, s * 1.6)
-    line = 1 - _step(d, -0.004, 0.012)
+    d = blur(g, s) - 0.98 * blur(g, s * 1.6)
+    line = 1 - step(d, -0.004, 0.012)
     # a pen draws strokes, not specks: drop marks too small to be a line
     n, lab, stats, _ = cv2.connectedComponentsWithStats((line > 0.25).astype(np.uint8))
     span = np.maximum(stats[:, cv2.CC_STAT_WIDTH], stats[:, cv2.CC_STAT_HEIGHT])
     line = line * (span >= S * 0.03)[lab]
-    line = _warp(line, dx * 0.4, dy * 0.4)
-    pressure = 0.8 + 0.2 * _noise(g.shape, 25, 2, seed + 11)
+    line = warp(line, dx * 0.4, dy * 0.4)
+    pressure = 0.8 + 0.2 * noise(g.shape, 25, 2, seed + 11)
     a = np.clip(line * pressure * amount, 0, 1)[..., None]
     if border > 0:
         a = a * _border_mask(g.shape, S, border * 0.7, seed)[..., None]

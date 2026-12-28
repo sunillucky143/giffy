@@ -32,6 +32,7 @@ _ANGLES = {"C": 15.0, "M": 75.0, "Y": 0.0, "K": 45.0}
 class HalftoneStyle:
     name = "halftone"
     help = "Classic print halftone — variable-size dots (mono or CMYK colour)"
+    color_switch = True       # reads the shared --color flag
 
     @staticmethod
     def add_args(p):
