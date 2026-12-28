@@ -55,7 +55,7 @@ by the CLI/app to pre-fill crop + params (user can still override).
   Kuwahara filter, Kyprianidis 2009) to the oil style — a fast, video-friendly
   painterly look to complement the stroke-based default.
 - **More styles** (see `ART_FORMS.md`): stippling, pixel-art / Lego mosaic,
-  ANSI color blocks, pencil sketch, cartoon/cel, then ML styles
+  ANSI color blocks, cartoon/cel, then ML styles
   (style transfer, cartoonization) as isolated heavy modules.
 - **Web/app front end**: upload → live preview → download / share to social.
 - **Per-style tests** in CI so new styles can't silently break the core.

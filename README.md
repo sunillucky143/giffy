@@ -96,3 +96,4 @@ Each has its own README in `giffy/styles/<name>/`.
 - **pixelsort** — glitch streaks
 - **oil** — brush strokes, four painter presets
 - **watercolor** — transparent washes on paper, or pen and wash
+- **pencil** — drawn stroke by stroke: graphite, charcoal, coloured pencil

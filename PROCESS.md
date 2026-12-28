@@ -11,6 +11,9 @@ Before writing a single line, build real knowledge of the art form:
   **algorithms** that reproduce it digitally (with trade-offs). Research these,
   including from the web, not just memory.
 - **What separates great from mediocre** output, so we know what to aim for.
+- **Look at real examples**: collect 10-15 real works in this art form from a
+  public-domain museum collection. After building, put our output beside them and
+  fix what looks different before calling it done.
 - Write a short **"understanding" note** (a few paragraphs) capturing this — it
   drives the parameter and algorithm choices. Keep it in the style's README or a
   scratch note.

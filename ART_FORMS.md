@@ -58,7 +58,7 @@ and the roadmap for building them as modules in `giffy/styles/`.
 | **Oil painting** | ✅ | stroke-based (Hertzmann); impressionist/expressionist/pointillist/colorist; colour/mono |
 | **Watercolor** | ✅ | layered washes, bleeds, dark rims, paper grain; classic/loose/detailed/ink; colour/mono |
 | Impressionist / pointillism | ⬜ | dabs of pure color (Seurat) |
-| Pencil / graphite sketch | ⬜ | strokes + paper texture |
+| **Pencil / graphite sketch** | ✅ | drawn stroke by stroke, tuned against 15 real drawings; graphite/outline/hatch/charcoal/colored |
 | Charcoal / ink wash | ⬜ | |
 | Cartoon / cel-shaded | ⬜ | flat colors + bold edges |
 | Comic / manga | ⬜ | ink + screentones |
@@ -130,14 +130,14 @@ and the roadmap for building them as modules in `giffy/styles/`.
 **Phase 3 — fabrication exports (unlocks real-world objects)**
 6. `--export svg` and `--export stl` on the dot-based styles
 
-**Phase 4 — painterly set** (~~oil~~ ✅, ~~watercolor~~ ✅, ~~pointillism~~ ✅ as an oil preset, sketch)
+**Phase 4 — painterly set** (~~oil~~ ✅, ~~watercolor~~ ✅, ~~pointillism~~ ✅ as an oil preset, ~~sketch~~ ✅)
 
 **Phase 5 — ML styles** (style transfer, cartoonization) as isolated heavy modules
 
 ## My recommendation for *next*
 
-Six styles done: braille ✅, halftone ✅, low-poly ✅, pixel sorting ✅,
-oil/painterly ✅, watercolor ✅. Good next picks: the **fabrication exports** (`--export svg` /
+Seven styles done: braille ✅, halftone ✅, low-poly ✅, pixel sorting ✅,
+oil/painterly ✅, watercolor ✅, pencil ✅. Good next picks: the **fabrication exports** (`--export svg` /
 `stl`) to unlock real-world objects, the **smart image analyzer** from
-BACKLOG.md so uploads auto-tune per style, or more NPR (pencil sketch,
-cartoon/cel).
+BACKLOG.md so uploads auto-tune per style, or more NPR (cartoon/cel,
+comic/manga).
