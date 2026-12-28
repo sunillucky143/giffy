@@ -40,16 +40,19 @@ def open_image(path):
                 f"Can't open .{ext} without the plugin:  pip install pillow-heif")
         raise SystemExit(f"Unsupported or corrupt image: {path}")
 
-    img = ImageOps.exif_transpose(img)
+    return to_rgb(ImageOps.exif_transpose(img))
 
+
+def to_rgb(img):
+    """Any PIL image -> 8-bit RGB, transparency flattened onto white."""
     if img.mode in ("RGBA", "LA", "PA") or (
             img.mode == "P" and "transparency" in img.info):
         rgba = img.convert("RGBA")
         bg = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
         img = Image.alpha_composite(bg, rgba)
 
-    if img.mode == "I":
-        img = img.point(lambda v: v * (1.0 / 256))
+    if img.mode == "I" or img.mode.startswith("I;16"):   # 16-bit grey
+        img = img.convert("I").point(lambda v: v * (1.0 / 256))
 
     return img.convert("RGB")
 

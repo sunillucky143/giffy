@@ -1,0 +1,1 @@
+"""giffy web app package."""
